@@ -33,7 +33,8 @@ Without the MCP server, the skill uses the [`creatorriver`](https://www.npmjs.co
 
 ## What it does
 
-- Searches the creator database from a plain description: niche, content, audience, plus filters such as platform, niche, country, language, followers and views. It can also find creators like ones you name by handle or profile link, or like any result, and reopen past searches without searching again.
+- Searches the creator database from a plain description: niche, content, audience, plus filters such as platform, niche, country, language, followers, views and recent viral activity. It can also find creators like ones you name by handle or profile link, fuse up to five results for lookalike search, expand saved searches without duplicating history, and reopen past searches without searching again.
+- Tracks live viral videos (10x+ above each creator's baseline) and rising hashtags across YouTube, TikTok and Instagram so your agent can spot breakout creators before searching.
 - Shows creator profiles with audience, recent content, engagement and an estimated price.
 - Reveals emails for a selection of creators, sends the outreach you approve, and keeps follow-ups in the same email conversation.
 - Keeps the campaign pipeline current: shortlists creators, records replies that came some other way, confirms collaborations, takes creators out of a campaign and updates the brief.
@@ -43,7 +44,7 @@ Without the MCP server, the skill uses the [`creatorriver`](https://www.npmjs.co
 
 - The plugin runs no local code. The skill and the MCP server talk only to Creator River at `https://www.creatorriver.com` (`/api/mcp`, `/api/v1`).
 - Signing in creates an API key on your Creator River account. You can see and revoke it at https://www.creatorriver.com/settings/apikeys.
-- Searching and reading are free within daily limits. You spend credits when you open a creator, reveal an email (refunded if it bounces) or send more than the free daily emails. 100 credits cost $1, and new accounts get 100 free. The skill tells the agent to check prices first, ask before spending, and send only the emails you approve.
+- Searching and reading are free within daily limits. You spend credits when you open a creator, reveal an email (refunded if it bounces) or send more than the free daily emails. 100 credits cost $1, and new accounts get 30 free. The skill tells the agent to check prices first, ask before spending, and send only the emails you approve.
 - [Privacy policy](https://www.creatorriver.com/privacy-policy) · [Terms of service](https://www.creatorriver.com/terms-of-service)
 
 ## Support
