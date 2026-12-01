@@ -38,7 +38,7 @@ Without the MCP server, the skill uses the [`creatorriver`](https://www.npmjs.co
 - Shows creator profiles with audience, recent content, engagement and an estimated price.
 - Reveals emails for a selection of creators, sends the outreach you approve, and keeps follow-ups in the same email conversation.
 - Keeps the campaign pipeline current: shortlists creators, records replies that came some other way, confirms collaborations, takes creators out of a campaign and updates the brief.
-- Lists the biggest creators for a set of filters, finds a creator by handle, keeps a saved list, and exports results as CSV. You can exclude creators you already contacted, previously exported, or added to an uploaded list.
+- Lists the biggest creators for a set of filters or ranks picks by a campaign’s taste profile, finds a creator by handle, profile link or name, keeps a saved list, and exports results as CSV. You can exclude creators you already contacted, previously exported, or added to an uploaded list.
 
 ## Data and costs
 
