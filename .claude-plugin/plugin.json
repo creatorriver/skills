@@ -1,8 +1,8 @@
 {
   "name": "creatorriver",
   "displayName": "Creator River",
-  "version": "0.8.0",
-  "description": "Search 10M+ YouTube, TikTok and Instagram creators, every one with a contact email, then send outreach and track replies with Creator River.",
+  "version": "0.8.1",
+  "description": "Search 10M+ YouTube, TikTok, Instagram and X creators, every one with a contact email, then send outreach and track replies with Creator River.",
   "author": {
     "name": "Creator River",
     "url": "https://www.creatorriver.com"
@@ -17,6 +17,7 @@
     "youtube",
     "tiktok",
     "instagram",
+    "x",
     "outreach"
   ],
   "icon": "./logo.png",

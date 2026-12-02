@@ -1,11 +1,11 @@
 ---
 name: creatorriver
-description: Find YouTube, TikTok and Instagram creators (influencers) for a brand or campaign, organize creator lists, export CSVs, reveal emails, send outreach and track replies with Creator River. Use when the user wants to find creators or influencers, build a creator shortlist, export creator contacts, contact creators, check pricing or credit usage, or follow up on influencer outreach.
+description: Find YouTube, TikTok, Instagram and X creators (influencers) for a brand or campaign, organize creator lists, export CSVs, reveal emails, send outreach and track replies with Creator River. Use when the user wants to find creators or influencers, build a creator shortlist, export creator contacts, contact creators, check pricing or credit usage, or follow up on influencer outreach.
 ---
 
 # Creator River
 
-Creator River is a database of 10M+ YouTube, TikTok and Instagram creators, every one with a contact email, with outreach built in. All 43 operations are available as MCP tools, REST `/api/v1` endpoints, and `creatorriver` CLI commands with identical inputs. MCP tools include `_meta.cost` metadata; `--help` on any CLI command shows its flags and cost, and `--dry-run` previews the request and upper-bound credit cost locally without calling the API.
+Creator River is a database of 10M+ YouTube, TikTok, Instagram and X creators, every one with a contact email, with outreach built in. All 43 operations are available as MCP tools, REST `/api/v1` endpoints, and `creatorriver` CLI commands with identical inputs. MCP tools include `_meta.cost` metadata; `--help` on any CLI command shows its flags and cost, and `--dry-run` previews the request and upper-bound credit cost locally without calling the API.
 
 | MCP tool                 | CLI command                          |
 | ------------------------ | ------------------------------------ |
@@ -56,7 +56,7 @@ Creator River is a database of 10M+ YouTube, TikTok and Instagram creators, ever
 ## Connect
 
 - **MCP tools present** (e.g. `get_account`): use them.
-- **Otherwise use the CLI**: `npx -y creatorriver account`. Each command prints one JSON line; read `data` on success, or `error` (on stderr, non-zero exit code) on failure. List flags are comma-separated (`--platforms youtube,tiktok`), and boolean flags support `--no-<flag>` (e.g. `--no-include-email`, `--no-archived`). Use CLI `0.8.0` or newer for `pricing`, `credits`, custom `lists`, unified `exports`, and local `--dry-run`. Check `creatorriver --version` and use MCP if the installed CLI lacks a command or flag.
+- **Otherwise use the CLI**: `npx -y creatorriver account`. Each command prints one JSON line; read `data` on success, or `error` (on stderr, non-zero exit code) on failure. List flags are comma-separated (`--platforms youtube,tiktok`), and boolean flags support `--no-<flag>` (e.g. `--no-include-email`, `--no-archived`). Use CLI `0.8.1` or newer for X (`--platforms x`), `pricing`, `credits`, custom `lists`, unified `exports`, and local `--dry-run`. Check `creatorriver --version` and use MCP if the installed CLI lacks a command or flag.
 - **`unauthorized`**: run `npx -y creatorriver auth login`. It prints a `verificationUrl` and a `userCode`: ask the user to open the link, check the code and approve, then run `npx -y creatorriver auth login --wait`. If the user would rather paste a key from https://www.creatorriver.com/settings/apikeys, save it with `printf '%s' "<key>" | npx -y creatorriver auth login --with-key`. To add the MCP server to Claude Code instead: `claude mcp add --transport http creatorriver https://www.creatorriver.com/api/mcp`, then sign in from `/mcp`.
 
 ## Pricing and receipts
