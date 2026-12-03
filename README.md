@@ -1,5 +1,7 @@
 # Creator River for AI agents
 
+[![Creator River MCP connector](https://glama.ai/mcp/connectors/com.creatorriver/creatorriver/badges/score.svg)](https://glama.ai/mcp/connectors/com.creatorriver/creatorriver)
+
 [Creator River](https://www.creatorriver.com) lets you search 10M+ YouTube, TikTok, Instagram and X creators in plain language, every one with a contact email, then send outreach and track replies. This repository holds the Creator River skill and Claude plugin, so your agent can run that workflow for you: describe the creators you want, organize free shortlists, preview exact credit costs, export CSVs, approve emails, and follow replies.
 
 ## Install
