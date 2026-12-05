@@ -24,7 +24,7 @@ Creators ignore generic templates and AI-sounding fluff. Write **one tailored em
 - **Mandatory human approval:** emails go to real people and cannot be unsent. Always show the recipient name, revealed email, `subject`, and `body` for each draft and wait for explicit approval before calling `send_email`.
 - **CLI shell safety:** when calling `creatorriver emails send`, write `{ campaignId, creatorId, subject, body }` to a temporary JSON file and pass `--input-file <path>` rather than inline shell strings—double-quoted shell strings expand `$500` into `$00` and break on apostrophes or newlines.
 - **Idempotent retries:** `send_email` automatically deduplicates identical `(campaignId, creatorId, subject, body)` sends (or an explicit `idempotencyKey`), so retrying after a network hiccup will not double-send.
-- **Daily limits & bounce protection:** the first `100` outreach emails/day are free (`100/day` cap on free and one-time credit-pack accounts; active Pro subscriptions allow `101–200/day` at `0.1` credits each). Failed, dropped, or bounced sends automatically refund daily email quota and the `0.2`-credit contact reveal charge.
+- **Daily limits & bounce protection:** the first `100` outreach emails/day are free (`100/day` cap on free and one-time credit-pack accounts; active Pro subscriptions and 1-year prepaid plans allow `101–200/day` at `0.1` credits each). Failed, dropped, or bounced sends automatically refund daily email quota and the `0.2`-credit contact reveal charge.
 
 ## 4. Follow-Ups, Replies & Collaboration State
 

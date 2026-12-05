@@ -1,6 +1,6 @@
 # CLI Execution & 43-Operation Surface Map
 
-Use this reference when running Creator River via the `creatorriver` CLI (`0.8.3+`) or mapping between MCP tool names and CLI commands.
+Use this reference when running Creator River via the `creatorriver` CLI (`0.8.4+`) or mapping between MCP tool names and CLI commands.
 
 ## 1. CLI Introspection, Diagnostics & Input Mechanics
 
