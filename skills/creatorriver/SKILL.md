@@ -17,7 +17,7 @@ Act as a calm, evidence-driven growth operator: execute tool lookups yourself, s
 ## 2. Connect (`MCP` or `CLI`)
 
 - **MCP tools available** (e.g. `get_account`, `search_creators`): call them directly.
-- **Otherwise use the CLI** (`creatorriver` `0.8.2+` via `npx -y creatorriver <command>`):
+- **Otherwise use the CLI** (`creatorriver` `0.8.3+` via `npx -y creatorriver <command>`):
   - Run `npx -y creatorriver doctor` first if connection or account status is unclear.
   - Inspect exact flags, enum choices, JSON Schema, and costs offline with `npx -y creatorriver schema` or `npx -y creatorriver schema <command>` (e.g. `schema creators search`) instead of guessing flags.
   - On `unauthorized` (exit code `3`), run `npx -y creatorriver auth login`, share only the returned `verificationUrl` and `userCode` for the user to approve in their browser, then run `npx -y creatorriver auth login --wait`.
@@ -27,7 +27,7 @@ Act as a calm, evidence-driven growth operator: execute tool lookups yourself, s
 
 1. **Check account & campaign context (`0` credits).** Call `get_account` (and `get_pricing` with `chargedOnly: true` before planning paid batches). Reuse a fitting campaign from `list_campaigns` (every account includes `"General Outreach"`) or call `create_campaign` with a concise product/audience brief. Standalone discovery (`browse_creators`, `list_trending_videos`, `list_trending_hashtags`) works before creating a campaign too.
 2. **Pass 1 — Coarse screen & free shortlist (`0` credits, uses daily search allowance).**
-   - Describe desired creators in natural language in `search_creators`, putting hard constraints in filters (`platforms`, `niches`, `markets`, `languages`, `minFollowers`/`maxFollowers`, `hasRecentViral` for 10x+ breakout videos in the last 30 days, and `excludeContacted` for net-new outreach).
+   - Describe desired creators in natural language in `search_creators`, putting hard constraints in filters (`platforms`, `niches`, `markets`, `languages`, `excludedNiches`/`excludedMarkets`/`excludedAudienceCountries`/`excludedLanguages`, `minFollowers`/`maxFollowers`, `hasRecentViral` for 10x+ breakout videos in the last 30 days, and `excludeContacted` for net-new outreach).
    - Use `find_similar_creators` (1–5 seed `creatorId`s) or `exampleCreators` (handles/links) for lookalikes, `find_creator` for a named handle/link, `list_trending_videos` / `list_trending_hashtags` for breakout trends, and `expand_search` (`limit` = new total) to append unseen matches on the same day without extra allowance.
    - In CLI mode, save each search JSON response to a task-local file before summarizing so follow-up actions reuse exact `creatorId`s without repeating searches.
    - Save promising candidates for free with `create_list` and `add_to_list` (up to 100 IDs) or `save_creator`. **Prefer `add_to_list` over `add_creator` while shortlisting**, because `add_creator` unlocks the creator (`0.5` credits first time).
