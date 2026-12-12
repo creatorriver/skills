@@ -4,26 +4,33 @@ Use this reference when evaluating search candidates, comparing creators for a s
 
 ## 1. What Each Stage Exposes (Locked vs. Unlocked Semantics)
 
-Creator River protects external channel links until an account unlocks a creator (`0.5` credits once per creator). Distinguish **locked fields** from **unavailable platform data**:
+Check `identityAccess.unlocked` before interpreting missing evidence. Reading a profile costs zero credits in either state.
 
-| Stage | Credit Cost | Visible Evidence | Expected `null` / Hidden Fields |
-| :--- | :--- | :--- | :--- |
-| **Search / Browse / Similar / Trends** | `0` credits (search allowance) | `creatorId`, display `name`, `platform`, `followers`, view/engagement summary, `hasEmail`, `identityUnlocked`, `emailUnlocked`, `isSaved`, `campaignMemberships`. | `handle`, `profileUrl`, video titles and video URLs are omitted until unlocked. |
-| **Locked `get_creator`** | `0` credits | Everything above **plus** engaged audience breakdown (top countries, age, gender), estimated collaboration price, posting cadence, and `latestContentSamples` metrics (`views`, `likes`, `comments`, `shares`, `publishedAt`, `durationSeconds`, `format`, `sponsored`, `brands`). | `handle`, `profileUrl`, and `latestContentSamples[].title` / `url` are `null` (`identityAccess.unlocked === false`). Never report these `null` values as missing data. |
-| **Unlocked `get_creator` / `unlock_creator`** | `0.5` credits (first time; `0` thereafter) | Full external identity: `@handle`, `profileUrl`, and `latestContentSamples[].id`, `title`, and `url`. | Any remaining `null` metric means that platform or profile does not expose that dimension. |
+| Stage | Evidence available when recorded | Access limits |
+| :--- | :--- | :--- |
+| Search, browse or similar | Creator ID and name, platform, followers, performance, email availability, saved and campaign status, `hasTikTokShop` and `tiktokShopCategories` | Check `identityUnlocked` and `emailUnlocked` independently. Use the detail call for external identity. |
+| Locked `get_creator` | Top audience country, posting cadence, recent post metrics and `tiktokShop`. Check `identityAccess.hasAudience` and `identityAccess.hasPricing` for available detail. | Handle, profile URL, video titles and URLs, audience shares and breakdowns, and estimated prices remain hidden. |
+| After `unlock_creator` (0.5 credits once) | Handle, profile URL, video IDs, titles, links, detailed audience and estimated pricing where available | Email requires a separate reveal. An unavailable metric stays unknown. |
+
+### TikTok Shop evidence
+
+- For a product brief, use the closest supported category from `get_search_filters`. If the requested product is narrower than the category, add content terms to `search_creators` and state which details remain unverified. For content alone, use a topic query or niche.
+- Check the full `tiktokShopCategories` array. A creator with kitchenware first and baby products second still matches a baby product brief. Report the relevant category.
+- `markets` filters creator location. `audienceCountries` filters the largest audience country. Verify the Shop storefront separately with `get_creator` → `tiktokShop.market`.
+- For a brief requiring shopping videos, prefer a documented `tiktokShop.videoCount` over a showcase alone. `productCount` and `videoCount` are creator totals. Missing counts are unknown. These fields cannot establish orders, sales revenue or video counts for one category.
 
 ## 2. Two-Pass Screening Method
 
 1. **Pass 1 — Coarse Triage (List Level):**
    - Filter on hard constraints (`platforms`, `markets`, `languages`, follower band, `lastPostWithinDays`, `hasRecentViral`).
    - Treat search cards as **candidate hypotheses**, not final recommendations. Check `campaignMemberships`, `identityUnlocked`, and `emailUnlocked` on each row so you do not re-pitch active campaign creators or overestimate unlock cost.
-   - Park the top matches in a free list (`create_list` + `add_to_list`) before deeper inspection.
+   - Only save candidates to a list when requested. A preview can proceed directly to free profile checks.
 2. **Pass 2 — Evidence Check (`get_creator`, Free):**
-   - **Reach floor vs. outliers:** compare **median views** against **average views** across `latestContentSamples`. A high average paired with a low median means one viral outlier carried the average; anchor ROI expectations on the median.
+   - **Reach floor vs. outliers:** compare **median views** against **average views** across `latestContentSamples`. If the average is much higher, check for outliers and report the median as typical reach.
    - **Format separation:** check `latestContentSamples[].format` and `durationSeconds`. Do not mix YouTube Shorts reach with long-form integrations, or Instagram static image posts with Reels views.
-   - **Engaged audience fit:** check engaged audience top countries, age, and gender against the user's target market. Creator registration country and audience country often differ (e.g., a UK or Canadian creator with 55% US viewers).
-   - **Cadence & sponsorship load:** check `publishedAt` gaps and `sponsored` / `brands` entries. Recent brand integrations prove commercial readiness; back-to-back competing sponsors are a saturation risk.
-   - **Null discipline:** if an audience or pricing field is `null` (for example on X or a creator with limited demographic samples), state that the dimension is unavailable rather than calling it `0%` or negative.
+   - **Engaged audience fit:** start with the top audience country. Use audience percentages, age and gender only when unlocked and available. Creator registration country and audience country often differ (e.g., a UK or Canadian creator with 55% US viewers).
+   - **Cadence & sponsorship load:** check `publishedAt` gaps and `sponsored` / `brands` entries. Recent sponsorships indicate past brand work. Flag possible competing sponsors for review.
+   - **Null discipline:** distinguish locked from unavailable fields. Never substitute zero for an unknown share or price.
 
 ## 3. Four-Tier Scoped Verdict Rubric
 
