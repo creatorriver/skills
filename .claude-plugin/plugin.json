@@ -1,8 +1,8 @@
 {
   "name": "creatorriver",
   "displayName": "Creator River",
-  "version": "0.8.5",
-  "description": "Find YouTube, TikTok, Instagram and X creators, filter TikTok Shop affiliates by product category, and track outreach and replies with Creator River.",
+  "version": "0.9.0",
+  "description": "Find YouTube, TikTok, Instagram and X creators, filter TikTok Shop affiliates by category and video GMV, manage outreach and track published posts.",
   "author": {
     "name": "Creator River",
     "url": "https://www.creatorriver.com"

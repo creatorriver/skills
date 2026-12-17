@@ -18,6 +18,7 @@ Check `identityAccess.unlocked` before interpreting missing evidence. Reading a 
 - Check the full `tiktokShopCategories` array. A creator with kitchenware first and baby products second still matches a baby product brief. Report the relevant category.
 - `markets` filters creator location. `audienceCountries` filters the largest audience country. Verify the Shop storefront separately with `get_creator` → `tiktokShop.market`.
 - For a brief requiring shopping videos, prefer a documented `tiktokShop.videoCount` over a showcase alone. `productCount` and `videoCount` are creator totals. Missing counts are unknown. These fields cannot establish orders, sales revenue or video counts for one category.
+- A minimum or maximum 30-day GMV filter requires a reported value and implies a showcase. Use USD for both bounds, even when the Shop uses another currency. For a range within one market, report the original `tiktokShop.videoGmv30d` with `currency`. Compare markets with `videoGmv30dUsd`. A zero is a reported zero. A null value means no reported figure. Video GMV covers the creator’s shoppable videos across categories and cannot establish profit, order count or the performance of a single product.
 
 ## 2. Two-Pass Screening Method
 
