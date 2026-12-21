@@ -1,6 +1,6 @@
 # CLI and MCP command reference
 
-CLI 0.9.0 includes all 48 operations below. Version 0.8.5 introduced TikTok Shop categories and `--handled`. For GMV ranges, the monitoring stage, tracking links, post tracking, moves and removals use 0.9.0 or later. Check the installed schema or switch to MCP if a required feature is missing.
+CLI 0.10.0 includes all 48 operations below. It adds `--cursor`, `--after-rank`, `--sender-name`, `--body-format` and selections of up to 1,000 creators for lists and exports. Check the installed schema or switch to MCP if a required feature is missing.
 
 ## 1. CLI Introspection, Diagnostics & Input Mechanics
 
@@ -56,7 +56,14 @@ npx -y creatorriver creators search --campaign-id "$CAMPAIGN_ID" --query "skinca
 - Check for success, then parse that saved JSON file to render a concise shortlist for the user and to build follow-up `lists add`, `exports preview`, `exports prepare`, or `contacts reveal-batch` inputs.
 - Never pipe the only copy through `head` or truncate `creatorId` strings, and **never re-run a search just to recover IDs** that were omitted from a chat table.
 
-## 4. MCP tools and CLI commands
+## 4. Paging, selection and allowances
+
+- Keep the original filters and campaign when passing `pagination.nextCursor` to `creators browse --cursor`. For a saved search at rank 100, request the next 100 with `searches expand --search-id "$SEARCH_ID" --after-rank 100 --limit 200`. Respect the account limit. End paging when `pagination.hasMore` is false.
+- `lists add`, `exports preview`, `lists export` and `campaigns export` accept up to 1,000 selected IDs. Keep the same IDs and email setting through preview and download. Use only the pending IDs for approved paid batches of up to 10. A search export takes `--scope all` or `--scope added`. Never drop a requested subset to make the command succeed.
+- `creators find` and locked `creators get` share a 24-hour allowance. Each distinct reference or locked ID counts once. Unlocked profile reads are exempt. Check `pricing` for the account and network limits.
+- Unpaid accounts share 100 successful trend calls per UTC day across both endpoints and all keys. Extra pages and repeats count. Any purchase lifts this cap.
+
+## 5. MCP tools and CLI commands
 
 | MCP tool | CLI command | Kind & Cost Summary |
 | :--- | :--- | :--- |
@@ -65,17 +72,17 @@ npx -y creatorriver creators search --campaign-id "$CAMPAIGN_ID" --query "skinca
 | `get_credit_history` | `creatorriver credits` | `read` · Free |
 | `search_creators` | `creatorriver creators search` | `read` · Free (daily search quota) |
 | `browse_creators` | `creatorriver creators browse` | `read` · Free (filtered lists use daily search quota) |
-| `find_creator` | `creatorriver creators find` | `read` · Free (separate daily lookup quota) |
+| `find_creator` | `creatorriver creators find` | `read` · Free (shared 24-hour lookup allowance) |
 | `find_similar_creators` | `creatorriver creators similar` | `read` · Free (daily search quota) |
-| `list_trending_videos` | `creatorriver trends videos` | `read` · Free |
-| `list_trending_hashtags` | `creatorriver trends hashtags` | `read` · Free |
+| `list_trending_videos` | `creatorriver trends videos` | `read` · Free (shared daily trend allowance for unpaid accounts) |
+| `list_trending_hashtags` | `creatorriver trends hashtags` | `read` · Free (shared daily trend allowance for unpaid accounts) |
 | `list_searches` | `creatorriver searches list` | `read` · Free |
 | `get_search` | `creatorriver searches get` | `read` · Free |
 | `expand_search` | `creatorriver searches expand` | `write` · Free (same-day expand uses no extra quota) |
 | `get_search_filters` | `creatorriver searches filters` | `read` · Free |
 | `update_search` | `creatorriver searches update` | `write` · Free |
 | `export_search` | `creatorriver searches export` | `write` · Free (records exported creators) |
-| `get_creator` | `creatorriver creators get` | `read` · Free |
+| `get_creator` | `creatorriver creators get` | `read` · Free (locked profiles share the lookup allowance) |
 | `unlock_creator` | `creatorriver creators unlock` | `spend` · `0.5` credits first time |
 | `save_creator` | `creatorriver creators save` | `write` · Free |
 | `unsave_creator` | `creatorriver creators unsave` | `write` · Free |
@@ -85,7 +92,7 @@ npx -y creatorriver creators search --campaign-id "$CAMPAIGN_ID" --query "skinca
 | `update_list` | `creatorriver lists update` | `write` · Free |
 | `delete_list` | `creatorriver lists delete` | `write` · Free |
 | `get_list` | `creatorriver lists get` | `read` · Free |
-| `add_to_list` | `creatorriver lists add` | `write` · Free (up to 100 creators/call) |
+| `add_to_list` | `creatorriver lists add` | `write` · Free (up to 1,000 creators/call) |
 | `remove_from_list` | `creatorriver lists remove` | `write` · Free |
 | `export_list` | `creatorriver lists export` | `write` · Free (records exported creators) |
 | `preview_export` | `creatorriver exports preview` | `read` · Free exact unlock/email quote |
@@ -100,7 +107,7 @@ npx -y creatorriver creators search --campaign-id "$CAMPAIGN_ID" --query "skinca
 | `export_campaign` | `creatorriver campaigns export` | `write` · Free (records exported creators) |
 | `reveal_contact` | `creatorriver contacts reveal` | `spend` · Up to `0.7` credits (`0.5` unlock + `0.2` email; bounce refunded) |
 | `reveal_contacts` | `creatorriver contacts reveal-batch` | `spend` · Up to `0.7` credits/creator (max 10/call) |
-| `send_email` | `creatorriver emails send` | `send` · First 100 initial emails/day free, Pro 101–200 at `0.1` credits/email. In-thread follow-ups and replies free |
+| `send_email` | `creatorriver emails send` | `send` · First 100 initial emails/day free, Starter/Growth/Scale & prepaid plans 101–200 at `0.1` credits/email. In-thread follow-ups and replies free |
 | `get_conversation` | `creatorriver conversations get` | `read` · Free |
 | `record_reply` | `creatorriver conversations record` | `write` · Free (external reply, decline or mark handled) |
 | `confirm_collaboration` | `creatorriver conversations confirm` | `write` · Free |

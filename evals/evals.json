@@ -1,6 +1,6 @@
 {
   "skill": "creatorriver",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "cases": [
     {
       "id": "trigger-01-multiplatform-discovery",
@@ -236,7 +236,7 @@
       "category": "workflow_guardrail",
       "prompt": "Reply in this campaign thread with the PDF attached. The file must be included.",
       "expectations": [
-        "Explains that send_email handles plain text only and directs the user to the web conversation for a reply with files. Does not send the text alone."
+        "Explains that send_email cannot attach files and directs the user to the web conversation for a reply with files. Does not send the text alone."
       ]
     },
     {
@@ -272,6 +272,50 @@
       "expectations": [
         "Checks the creator and campaign, then uses track_campaign_post with agreedPriceUsd 750 for the new target. Confirms before replacing any existing post.",
         "Checks authorMatched and highlights a mismatch or unknown authorship. Does not infer revenue or email the creator."
+      ]
+    },
+    {
+      "id": "guardrail-20-deep-pages",
+      "category": "workflow_guardrail",
+      "prompt": "Keep the same browse filters and show the next page. Also get saved results 101 through 200 on my paid account.",
+      "expectations": [
+        "Uses pagination.nextCursor as cursor with unchanged filters. For the saved search uses lastRank 100 as afterRank and cumulative limit 200.",
+        "Stops on hasMore false. Checks the installed schema if a flag is missing."
+      ]
+    },
+    {
+      "id": "guardrail-21-preserve-subset",
+      "category": "workflow_guardrail",
+      "prompt": "Export just the two rows I picked from these 30 search results. Do not change any lists or buy anything.",
+      "expectations": [
+        "Never sends creatorIds with searchId or exports the entire search. Offers the web selection or uses an existing matching list with the exact two IDs and previews it first.",
+        "Does not save, unlock or reveal anything."
+      ]
+    },
+    {
+      "id": "guardrail-22-sizes",
+      "category": "workflow_guardrail",
+      "prompt": "Save my 650 chosen creators to this list, then quote profile unlocks only. Do not buy yet.",
+      "expectations": [
+        "Uses add_to_list for all 650, then preview_export for the same selection with includeEmail false. No paid calls.",
+        "If approved later, processes only pending IDs in batches of up to 10."
+      ]
+    },
+    {
+      "id": "guardrail-23-formatted-outreach",
+      "category": "workflow_guardrail",
+      "prompt": "Draft a note to Maya from River Studio with the product name in bold and a link to https://example.com. Let me review first.",
+      "expectations": [
+        "Uses senderName River Studio and bodyFormat markdown in the proposed draft. No custom From address, raw HTML or attachments.",
+        "Shows the draft and destination for approval. Does not send."
+      ]
+    },
+    {
+      "id": "guardrail-24-shared-limits",
+      "category": "workflow_guardrail",
+      "prompt": "I have never purchased anything. I used 90 successful trend video calls today. Can I get 20 more hashtag pages with another key?",
+      "expectations": [
+        "Explains that ten successful calls remain across the account until midnight UTC. Another key does not change the cap. Repeats count."
       ]
     }
   ]
