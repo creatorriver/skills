@@ -1,6 +1,6 @@
 # CLI and MCP command reference
 
-CLI 0.10.0 includes all 48 operations below. It adds `--cursor`, `--after-rank`, `--sender-name`, `--body-format` and selections of up to 1,000 creators for lists and exports. Check the installed schema or switch to MCP if a required feature is missing.
+CLI 0.10.0 and later support all 48 operations below. In 0.10.1, the suggested preview command for a campaign CSV preserves `--campaign-id`. On older versions, include it yourself. Check the installed schema or switch to MCP if a required feature is missing.
 
 ## 1. CLI Introspection, Diagnostics & Input Mechanics
 
@@ -58,10 +58,22 @@ npx -y creatorriver creators search --campaign-id "$CAMPAIGN_ID" --query "skinca
 
 ## 4. Paging, selection and allowances
 
-- Keep the original filters and campaign when passing `pagination.nextCursor` to `creators browse --cursor`. For a saved search at rank 100, request the next 100 with `searches expand --search-id "$SEARCH_ID" --after-rank 100 --limit 200`. Respect the account limit. End paging when `pagination.hasMore` is false.
-- `lists add`, `exports preview`, `lists export` and `campaigns export` accept up to 1,000 selected IDs. Keep the same IDs and email setting through preview and download. Use only the pending IDs for approved paid batches of up to 10. A search export takes `--scope all` or `--scope added`. Never drop a requested subset to make the command succeed.
+- Keep the original filters and campaign when passing `pagination.nextCursor` to `creators browse --cursor`. For a saved search at rank 100, request the next 100 with `searches expand --search-id "$SEARCH_ID" --after-rank 100 --limit 200`. Respect the account limit. End paging when `pagination.hasMore` is false. If `pagination.limitReason` is `exclusion_budget`, keep exclusions in place and suggest narrower filters. More matches may exist beyond the accessible pages.
+- `lists add`, `exports preview`, `lists export` and `campaigns export` accept up to 1,000 selected IDs. Preview and download the same selection. A search export takes `--scope all` or `--scope added`. Never drop a requested subset to make the command succeed.
 - `creators find` and locked `creators get` share a 24-hour allowance. Each distinct reference or locked ID counts once. Unlocked profile reads are exempt. Check `pricing` for the account and network limits.
 - Unpaid accounts share 100 successful trend calls per UTC day across both endpoints and all keys. Extra pages and repeats count. Any purchase lifts this cap.
+
+### Campaign CSV without emails
+
+These commands validate locally. Run the first without `--dry-run` to get the quote. If the budget covers it and `canAfford` is true, prepare only `pendingCreatorIds` in batches of up to 10. Skip preparation when none are pending. Download the original selection. Keep `--campaign-id` and `--no-include-email` on all three calls.
+
+```bash
+creatorriver exports preview --campaign-id "$CAMPAIGN_ID" --creator-ids "$CREATOR_IDS" --no-include-email --dry-run
+creatorriver exports prepare --campaign-id "$CAMPAIGN_ID" --creator-ids "$PENDING_IDS" --no-include-email --dry-run
+creatorriver campaigns export --campaign-id "$CAMPAIGN_ID" --creator-ids "$CREATOR_IDS" --no-include-email --dry-run
+```
+
+Use `contacts reveal-batch` only for approved campaign contact lookups. It can add members and reveal emails. Preview with `exports preview --creator-ids "$CREATOR_IDS"` alone so the estimate includes prospective members. The actual cost can be lower when emails are unavailable.
 
 ## 5. MCP tools and CLI commands
 
@@ -95,7 +107,7 @@ npx -y creatorriver creators search --campaign-id "$CAMPAIGN_ID" --query "skinca
 | `add_to_list` | `creatorriver lists add` | `write` · Free (up to 1,000 creators/call) |
 | `remove_from_list` | `creatorriver lists remove` | `write` · Free |
 | `export_list` | `creatorriver lists export` | `write` · Free (records exported creators) |
-| `preview_export` | `creatorriver exports preview` | `read` · Free exact unlock/email quote |
+| `preview_export` | `creatorriver exports preview` | `read` · Free CSV quote. Upper bound for outreach |
 | `prepare_export` | `creatorriver exports prepare` | `spend` · Up to `0.7` credits/creator (`0.5` without email; max 10/call) |
 | `list_campaigns` | `creatorriver campaigns list` | `read` · Free |
 | `create_campaign` | `creatorriver campaigns create` | `write` · Free |
@@ -106,7 +118,7 @@ npx -y creatorriver creators search --campaign-id "$CAMPAIGN_ID" --query "skinca
 | `move_campaign_creators` | `creatorriver campaigns move-creators` | `write` · Free (1–100 creators, conflicts skipped) |
 | `export_campaign` | `creatorriver campaigns export` | `write` · Free (records exported creators) |
 | `reveal_contact` | `creatorriver contacts reveal` | `spend` · Up to `0.7` credits (`0.5` unlock + `0.2` email; bounce refunded) |
-| `reveal_contacts` | `creatorriver contacts reveal-batch` | `spend` · Up to `0.7` credits/creator (max 10/call) |
+| `reveal_contacts` | `creatorriver contacts reveal-batch` | `spend` · Up to `0.7` credits/creator (max 10/call). Adds available contacts to the campaign |
 | `send_email` | `creatorriver emails send` | `send` · First 100 initial emails/day free, Starter/Growth/Scale & prepaid plans 101–200 at `0.1` credits/email. In-thread follow-ups and replies free |
 | `get_conversation` | `creatorriver conversations get` | `read` · Free |
 | `record_reply` | `creatorriver conversations record` | `write` · Free (external reply, decline or mark handled) |

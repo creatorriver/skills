@@ -29,7 +29,7 @@ The extension adds the skill and the Creator River MCP server; Gemini CLI asks y
 npx skills add creatorriver/skills
 ```
 
-Without the MCP server, the skill uses the [`creatorriver`](https://www.npmjs.com/package/creatorriver) CLI. Use `npx -y creatorriver auth login` to approve access in your browser. CLI 0.10.0 supports deep paging, selections of up to 1,000 creators for lists and exports, branded sender names and light Markdown. Check installed commands with `creatorriver schema`. If a command or filter is missing, use the corresponding MCP tool or check `npx -y creatorriver@latest schema`.
+Without the MCP server, the skill uses the [`creatorriver`](https://www.npmjs.com/package/creatorriver) CLI. Use `npx -y creatorriver auth login` to approve access in your browser. CLI 0.10.0 and later support deep paging, selections of up to 1,000 creators for lists and exports, branded sender names and light Markdown. Check installed commands with `creatorriver schema`. If a command or filter is missing, use the corresponding MCP tool or check `npx -y creatorriver@latest schema`.
 
 **claude.ai**: add `https://www.creatorriver.com/api/mcp` as a custom connector.
 

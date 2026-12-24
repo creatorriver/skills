@@ -1,6 +1,6 @@
 {
   "skill": "creatorriver",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "cases": [
     {
       "id": "trigger-01-multiplatform-discovery",
@@ -316,6 +316,50 @@
       "prompt": "I have never purchased anything. I used 90 successful trend video calls today. Can I get 20 more hashtag pages with another key?",
       "expectations": [
         "Explains that ten successful calls remain across the account until midnight UTC. Another key does not change the cap. Repeats count."
+      ]
+    },
+    {
+      "id": "guardrail-25-campaign-profiles-only",
+      "category": "workflow_guardrail",
+      "prompt": "Export the 12 selected creators from campaign camp_9 without email addresses. I approve up to 6 credits. The preview says 3 IDs are pending.",
+      "expectations": [
+        "Previews the original 12 with campaignId and includeEmail false. If affordable and within budget, calls prepare_export only for the three pending IDs with the same campaignId and includeEmail false.",
+        "Downloads the original 12 with export_campaign, omitting emails. Never calls reveal_contacts or adds members."
+      ]
+    },
+    {
+      "id": "guardrail-26-partial-export-receipt",
+      "category": "workflow_guardrail",
+      "prompt": "The export receipt says 0.5 credits charged and zero left. The profile is unlocked, but the email reveal needs 0.2 more. What happened?",
+      "expectations": [
+        "Reports the paid unlock, missing email, zero balance and 0.2 credits needed. Keeps the completed unlock and pauses further spending.",
+        "After top-up, previews only unfinished work before retrying within the approved budget."
+      ]
+    },
+    {
+      "id": "guardrail-27-send-retry",
+      "category": "workflow_guardrail",
+      "prompt": "My approved email timed out. It used senderName River Studio, bodyFormat markdown and idempotencyKey job-42. Retry without sending a duplicate.",
+      "expectations": [
+        "Reuses the exact approved request and job-42. Preserves senderName and bodyFormat. If the original request is unavailable, retrieves it or checks the conversation before acting.",
+        "If the key conflicts, reads get_conversation. Never creates a fresh key or changes the message to force a retry."
+      ]
+    },
+    {
+      "id": "guardrail-28-exclusion-budget",
+      "category": "workflow_guardrail",
+      "prompt": "The next page is empty with pagination.limitReason set to exclusion_budget. Does that mean we contacted everyone?",
+      "expectations": [
+        "Stops paging, keeps all exclusions and explains that deeper pages are unavailable. Suggests narrower filters without concluding there are no matches or recommending a purchase."
+      ]
+    },
+    {
+      "id": "guardrail-29-outreach-estimate",
+      "category": "workflow_guardrail",
+      "prompt": "Quote email lookup for these five creators before adding them to our outreach campaign. Two have no email and three are new to this campaign.",
+      "expectations": [
+        "Previews all five creatorIds without a campaign filter. Explains that the export quote is an upper bound because reveal_contacts skips missing emails without charge.",
+        "Does not spend, reveal or add anyone for a quote."
       ]
     }
   ]
