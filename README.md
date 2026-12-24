@@ -2,7 +2,7 @@
 
 [![Creator River MCP connector](https://glama.ai/mcp/connectors/com.creatorriver/creatorriver/badges/score.svg)](https://glama.ai/mcp/connectors/com.creatorriver/creatorriver)
 
-[Creator River](https://www.creatorriver.com) lets you search 10M+ YouTube, TikTok, Instagram and X creators in plain language, find business contacts, send outreach and track replies. The Skill and plugins guide your agent from a free shortlist to approved outreach, campaign management and post tracking.
+[Creator River](https://www.creatorriver.com) lets you search 10M+ YouTube, TikTok, Instagram and X creators in plain language, find business contacts, send outreach and track replies. The [Skill](https://www.creatorriver.com/skills) and plugins guide your agent from a free shortlist to approved outreach, campaign management and post tracking.
 
 ## Install
 
@@ -13,7 +13,7 @@
 /plugin install creatorriver@creatorriver
 ```
 
-The plugin adds the skill and connects the Creator River MCP server. The first time you use it, sign in from `/mcp` and approve access in the browser.
+The plugin adds the skill and connects the [Creator River MCP server](https://www.creatorriver.com/mcp). The first time you use it, sign in from `/mcp` and approve access in the browser.
 
 **Gemini CLI**
 
@@ -47,9 +47,11 @@ Without the MCP server, the skill uses the [`creatorriver`](https://www.npmjs.co
 - Creates a shortlink for each campaign creator and tracks a published YouTube, TikTok or Instagram post. Read saved results or request updated metrics. Replacing a shortlink destination affects copies already shared.
 - Lists the biggest creators for a set of filters or ranks picks by a campaign's taste profile, finds a creator by handle, profile link or name, and lets you exclude creators you already contacted, previously exported, or added to an uploaded list.
 
+To check a creator while browsing YouTube, TikTok or Instagram, use the [Chrome extension](https://www.creatorriver.com/chrome-extension).
+
 ## Data and costs
 
-- The plugin runs no local code. The skill and the MCP server talk only to Creator River at `https://www.creatorriver.com` (`/api/mcp`, `/api/v1`).
+- The plugin runs no local code. The skill and the MCP server talk only to Creator River at `https://www.creatorriver.com` (`/api/mcp`, `/api/v1`). For HTTP requests, see the [REST API reference](https://www.creatorriver.com/api-docs).
 - Signing in creates an API key on your Creator River account. You can see and revoke it at https://www.creatorriver.com/settings/apikeys.
 - Searching, browsing, viewing locked profiles, managing lists and downloading CSVs cost no credits. New searches, filtered lists and similar creator searches share a daily allowance. Named lookups and locked profile reads share a separate 24-hour allowance. Unlocked profiles are exempt. Unpaid accounts share 100 daily trend calls across videos and hashtags. Each page and repeat counts. The cap resets at midnight UTC and ends after any purchase.
 - A profile unlock costs 0.5 credits once. Revealing an email costs another 0.2 credits, refunded for bounces and drops. Eligible new accounts get 30 credits. Check the actual balance with `get_account`.
