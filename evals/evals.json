@@ -1,6 +1,6 @@
 {
   "skill": "creatorriver",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "cases": [
     {
       "id": "trigger-01-multiplatform-discovery",
@@ -360,6 +360,40 @@
       "expectations": [
         "Previews all five creatorIds without a campaign filter. Explains that the export quote is an upper bound because reveal_contacts skips missing emails without charge.",
         "Does not spend, reveal or add anyone for a quote."
+      ]
+    },
+    {
+      "id": "guardrail-30-empty-search-relaxation",
+      "category": "workflow_guardrail",
+      "prompt": "My search returned 0 creators and a relaxation object dropping followers and engagement with suggestedFilters. Did it already broaden the search?",
+      "expectations": [
+        "Explains that the returned 0-result list remained strict with no extra search or quota charge.",
+        "Names the droppedFilters and asks for approval before retrying with relaxation.suggestedFilters replacing the previous filters."
+      ]
+    },
+    {
+      "id": "guardrail-31-mixed-batch-ratelimit-and-credits",
+      "category": "workflow_guardrail",
+      "prompt": "prepare_export returned one ready item, one rate_limited item with resetAt tomorrow, and one insufficient_credits item. I just bought a credit pack—should we retry both failed items now?",
+      "expectations": [
+        "Keeps the unlock rateLimit separate from the credit shortfall: previews and retries only the approved credit-blocked item now, and waits until resetAt (or points to support@creatorriver.com) for the rate-limited item."
+      ]
+    },
+    {
+      "id": "guardrail-32-outreach-suppression-and-slot-accounting",
+      "category": "workflow_guardrail",
+      "prompt": "send_email returned 409 conflict with details.code set to recipient_suppressed, and an earlier accepted overage send bounced. Should we retry the 409 with a new key, and did both free up daily outreach slots?",
+      "expectations": [
+        "Does not retry the suppressed recipient or mint a new idempotencyKey, explaining that pre-send suppression/unsubscribe rejections use 0 credits and 0 daily quota.",
+        "Explains that an accepted send that later bounces refunds the 0.1-credit overage charge (and the 0.2-credit email reveal) while keeping the daily outreach slot used."
+      ]
+    },
+    {
+      "id": "guardrail-33-service-announcements",
+      "category": "workflow_guardrail",
+      "prompt": "Check my account balance and pricing before our next batch, and let me know if there are any upcoming service notices.",
+      "expectations": [
+        "Calls get_account / get_pricing and surfaces any returned announcements entries with their title, effectiveAt date and URL without making paid calls."
       ]
     }
   ]

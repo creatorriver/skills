@@ -1,6 +1,6 @@
 # CLI and MCP command reference
 
-CLI 0.10.0 and later support all 48 operations below. In 0.10.1, the suggested preview command for a campaign CSV preserves `--campaign-id`. On older versions, include it yourself. Check the installed schema or switch to MCP if a required feature is missing.
+CLI 0.10.0 and later support all 48 operations below. In 0.10.1 and later, the suggested preview command for a campaign CSV preserves `--campaign-id`; 0.10.2 aligns empty-search `relaxation` hints, service `announcements` on `account` and `pricing`, and `emails send` suppression and pause codes. On older versions, include `--campaign-id` yourself. Check the installed schema or switch to MCP if a required feature is missing.
 
 ## 1. CLI Introspection, Diagnostics & Input Mechanics
 
@@ -14,7 +14,7 @@ CLI 0.10.0 and later support all 48 operations below. In 0.10.1, the suggested p
 - **Standard JSON output & exit codes:**
   - Success (`exit 0`, `stdout`): `{"ok":true,"data":...}`
   - Failure (`exit 1..9`, `stderr`): `{"ok":false,"error":{"code","message","details"?,"requestId"?}}`
-  - Exit codes: `0` ok, `1` `internal`, `2` `invalid_input` (fix `details.issues`), `3` `unauthorized` (`auth login`), `4` `not_found`, `5` `conflict` (missing precondition, e.g. `contacts reveal` before `emails send`), `6` `insufficient_credits` (share `details.buyCreditsUrl` for plan comparison), `7` `rate_limited` (check `details.resetAt` and share `details.buyCreditsUrl` when present), `8` `network_error`, `9` `login_pending` (`auth login --wait`).
+  - Exit codes: `0` ok, `1` `internal`, `2` `invalid_input` (fix `details.issues`), `3` `unauthorized` (`auth login`), `4` `not_found`, `5` `conflict` (missing precondition such as `contacts reveal` before `emails send`, idempotency key conflict, or `details.code` `unsubscribed` / `recipient_suppressed`), `6` `insufficient_credits` (share `details.buyCreditsUrl` for plan comparison), `7` `rate_limited` (check `details.resetAt` when present, share `details.buyCreditsUrl` when a purchase lifts the cap, and note `details.supportEmail`), `8` `network_error`, `9` `login_pending` (`auth login --wait`).
 
 ## 2. Preview filters and campaign tasks
 
@@ -58,8 +58,8 @@ npx -y creatorriver creators search --campaign-id "$CAMPAIGN_ID" --query "skinca
 
 ## 4. Paging, selection and allowances
 
-- Keep the original filters and campaign when passing `pagination.nextCursor` to `creators browse --cursor`. For a saved search at rank 100, request the next 100 with `searches expand --search-id "$SEARCH_ID" --after-rank 100 --limit 200`. Respect the account limit. End paging when `pagination.hasMore` is false. If `pagination.limitReason` is `exclusion_budget`, keep exclusions in place and suggest narrower filters. More matches may exist beyond the accessible pages.
-- `lists add`, `exports preview`, `lists export` and `campaigns export` accept up to 1,000 selected IDs. Preview and download the same selection. A search export takes `--scope all` or `--scope added`. Never drop a requested subset to make the command succeed.
+- Keep the original filters and campaign when passing `pagination.nextCursor` to `creators browse --cursor`. For a saved search at rank 100, request the next 100 with `searches expand --search-id "$SEARCH_ID" --after-rank 100 --limit 200`. Respect the account limit. End paging when `pagination.hasMore` is false. If `pagination.limitReason` is `exclusion_budget`, keep exclusions in place and suggest narrower filters. More matches may exist beyond the accessible pages. If `creators search` or first-page filtered `creators browse` returns 0 matches with a `relaxation` object, confirm `relaxation.droppedFilters` with the user before retrying with `relaxation.suggestedFilters` replacing the previous filter flags.
+- `lists add`, `exports preview`, `lists export` and `campaigns export` accept up to 1,000 selected IDs. Preview and download the same selection. A search export takes `--scope all` or `--scope added`. Never drop a requested subset to make the command succeed. In `exports prepare` and `contacts reveal-batch`, handle any top-level `rateLimit` (`unlock_limit`, retry after `resetAt`) separately from `billing` (`insufficient_credits`, retry after top-up).
 - `creators find` and locked `creators get` share a 24-hour allowance. Each distinct reference or locked ID counts once. Unlocked profile reads are exempt. Check `pricing` for the account and network limits.
 - Unpaid accounts share 100 successful trend calls per UTC day across both endpoints and all keys. Extra pages and repeats count. Any purchase lifts this cap.
 

@@ -56,7 +56,7 @@ To check a creator while browsing YouTube, TikTok or Instagram, use the [Chrome 
 - Searching, browsing, viewing locked profiles, managing lists and downloading CSVs cost no credits. New searches, filtered lists and similar creator searches share a daily allowance. Named lookups and locked profile reads share a separate 24-hour allowance. Unlocked profiles are exempt. Unpaid accounts share 100 daily trend calls across videos and hashtags. Each page and repeat counts. The cap resets at midnight UTC and ends after any purchase.
 - A profile unlock costs 0.5 credits once. Revealing an email costs another 0.2 credits, refunded for bounces and drops. Eligible new accounts get 30 credits. Check the actual balance with `get_account`.
 - Free and credit-pack accounts can start up to 100 email conversations per day for free. Active subscriptions (Starter, Growth, or Scale) and 3-month or 1-year prepaid plans allow up to 200 per day, with emails 101–200 at 0.1 credits each. Follow-ups and replies in existing threads use no credits or daily first-outreach allowance. To attach files to a reply, use the web conversation.
-- Use the pricing page to compare plans. Check `get_pricing` for credit expiry, cancellation, refunds and each plan’s available payment methods and checkout link.
+- Use the pricing page to compare plans. Check `get_pricing` for credit expiry, cancellation, refunds and each plan’s available payment methods and checkout link. Both `get_account` and `get_pricing` include active service `announcements` when present.
 - The agent checks your budget before spending and sends only the emails you approve.
 - [Privacy policy](https://www.creatorriver.com/privacy-policy) · [Terms of service](https://www.creatorriver.com/terms-of-service)
 
