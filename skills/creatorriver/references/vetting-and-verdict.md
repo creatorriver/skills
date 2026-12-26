@@ -8,9 +8,9 @@ Check `identityAccess.unlocked` before interpreting missing evidence. Reading a 
 
 | Stage | Evidence available when recorded | Access limits |
 | :--- | :--- | :--- |
-| Search, browse or similar | Creator ID and name, platform, followers, performance, email availability, saved and campaign status, `hasTikTokShop` and `tiktokShopCategories` | Check `identityUnlocked` and `emailUnlocked` independently. Use the detail call for external identity. |
-| Locked `get_creator` | Top audience country, posting cadence, recent post metrics and `tiktokShop`. Check `identityAccess.hasAudience` and `identityAccess.hasPricing` for available detail. | Handle, profile URL, video titles and URLs, audience shares and breakdowns, and estimated prices remain hidden. |
-| After `unlock_creator` (0.5 credits once) | Handle, profile URL, video IDs, titles, links, detailed audience and estimated pricing where available | Email requires a separate reveal. An unavailable metric stays unknown. |
+| Search, browse or similar | Creator ID and name, platform, followers, performance, email availability, saved and campaign status, `hasTikTokShop` and `tiktokShopCategories` (unlocked rows can also include `price`, `cpm`, `audienceTags` and `audienceGeoMix`) | Check `identityUnlocked` and `emailUnlocked` independently. Handles, profile links and private contacts stay out of list rows. |
+| Locked `get_creator` | Top audience country, posting cadence, recent post metrics, `tiktokShop`, `creatorProfile` (estimated gender, age band, ethnicity), `sponsoredPerformance`, `commercePresence` (Amazon and YouTube Shopping), `youtubeFormats` views/counts and `contactAvailability.hasWhatsApp`. Check `identityAccess.hasAudience`, `hasPricing` and per-field `identityAccess.available`. | Handle, profile URL, video titles and URLs, audience shares/breakdowns, `audienceCredibility`, CPM and format prices remain hidden. |
+| After `unlock_creator` (0.5 credits once) | Handle, profile URL, video IDs, titles, links, detailed audience including `audienceCredibility`, `cpm` (`avg_views_proxy` or `platform_estimate`) and estimated pricing including `youtubeFormats` prices where available | Email and any platform `whatsapp` / `publicPhone` require `reveal_contact` or `reveal_contacts` (a platform email is required to purchase contact access). An unavailable metric stays unknown. |
 
 ### TikTok Shop evidence
 
@@ -18,19 +18,19 @@ Check `identityAccess.unlocked` before interpreting missing evidence. Reading a 
 - Check the full `tiktokShopCategories` array. A creator with kitchenware first and baby products second still matches a baby product brief. Report the relevant category.
 - `markets` filters creator location. `audienceCountries` filters the largest audience country. Verify the Shop storefront separately with `get_creator` → `tiktokShop.market`.
 - For a brief requiring shopping videos, prefer a documented `tiktokShop.videoCount` over a showcase alone. `productCount` and `videoCount` are creator totals. Missing counts are unknown. These fields cannot establish orders, sales revenue or video counts for one category.
-- A minimum or maximum 30-day GMV filter requires a reported value and implies a showcase. Use USD for both bounds, even when the Shop uses another currency. For a range within one market, report the original `tiktokShop.videoGmv30d` with `currency`. Compare markets with `videoGmv30dUsd`. A zero is a reported zero. A null value means no reported figure. Video GMV covers the creator’s shoppable videos across categories and cannot establish profit, order count or the performance of a single product.
+- A minimum or maximum 30-day GMV filter (`minTikTokShopGmv30d` / `maxTikTokShopGmv30d` for shoppable videos, `minTikTokShopLiveGmv30d` / `maxTikTokShopLiveGmv30d` for livestreams) requires a reported value for that format and implies a showcase. When both video and livestream bounds are set, both must match. Use USD for filter bounds, even when the Shop uses another currency. Within one market, report original `tiktokShop.videoGmv30d`, `liveGmv30d`, `totalGmv` or `gpm30d` with `currency`; compare across markets with their `Usd` fields (`videoGmv30dUsd`, `liveGmv30dUsd`). A zero is a reported zero. A null value means no reported figure. Shop GMV covers the creator’s affiliate sales across categories and cannot establish profit or the performance of a single product.
 
 ## 2. Two-Pass Screening Method
 
 1. **Pass 1 — Coarse Triage (List Level):**
-   - Filter on hard constraints (`platforms`, `markets`, `languages`, follower band, `lastPostWithinDays`, `hasRecentViral`).
+   - Filter on hard constraints (`platforms`, `markets`, `languages`, follower band, `lastPostWithinDays`, `hasRecentViral`, `minRealFollowerRate`, `hasAmazonAffiliate`). Use `creatorGenders`, `creatorAgeBands` and `creatorEthnicities` only when the brief specifies the creator’s own persona (they are creator estimates, never audience demographics).
    - Treat search cards as **candidate hypotheses**, not final recommendations. Check `campaignMemberships`, `identityUnlocked`, and `emailUnlocked` on each row so you do not re-pitch active campaign creators or overestimate unlock cost.
    - Only save candidates to a list when requested. A preview can proceed directly to free profile checks.
 2. **Pass 2 — Evidence Check (`get_creator`, Free):**
    - **Reach floor vs. outliers:** compare **median views** against **average views** across `latestContentSamples`. If the average is much higher, check for outliers and report the median as typical reach.
-   - **Format separation:** check `latestContentSamples[].format` and `durationSeconds`. Do not mix YouTube Shorts reach with long-form integrations, or Instagram static image posts with Reels views.
-   - **Engaged audience fit:** start with the top audience country. Use audience percentages, age and gender only when unlocked and available. Creator registration country and audience country often differ (e.g., a UK or Canadian creator with 55% US viewers).
-   - **Cadence & sponsorship load:** check `publishedAt` gaps and `sponsored` / `brands` entries. Recent sponsorships indicate past brand work. Flag possible competing sponsors for review.
+   - **Format separation:** check `latestContentSamples[].format`, `durationSeconds` and `youtubeFormats`. Do not mix YouTube Shorts reach or pricing with long-form integrations, or Instagram static image posts with Reels views.
+   - **Engaged audience & credibility:** start with the top audience country. Use audience percentages, age, gender and `audienceCredibility` (`realUserShare`) only when unlocked and available. Creator registration country and audience country often differ (e.g., a UK or Canadian creator with 55% US viewers).
+   - **Cadence, commerce & sponsorship load:** check `publishedAt` gaps, `sponsored` / `brands`, `sponsoredPerformance` and `commercePresence` (`hasAmazonAffiliate` matches either a storefront or affiliate links, so verify `commercePresence.amazonStorefront` when a storefront is required). Recent sponsorships indicate past brand work. Flag possible competing sponsors for review.
    - **Null discipline:** distinguish locked from unavailable fields. Never substitute zero for an unknown share or price.
 
 ## 3. Four-Tier Scoped Verdict Rubric

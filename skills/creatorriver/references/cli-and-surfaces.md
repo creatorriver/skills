@@ -1,6 +1,6 @@
 # CLI and MCP command reference
 
-CLI 0.10.0 and later support all 48 operations below. In 0.10.1 and later, the suggested preview command for a campaign CSV preserves `--campaign-id`; 0.10.2 aligns empty-search `relaxation` hints, service `announcements` on `account` and `pricing`, and `emails send` suppression and pause codes. On older versions, include `--campaign-id` yourself. Check the installed schema or switch to MCP if a required feature is missing.
+CLI 0.10.0 and later support all 48 operations below. CLI 0.11.0 adds creator demographic (`--creator-genders`, `--creator-age-bands`, `--creator-ethnicities`), follower-credibility (`--min-real-follower-rate`), Amazon affiliate (`--has-amazon-affiliate`) and TikTok Shop livestream GMV (`--min-tiktok-shop-live-gmv-30d`, `--max-tiktok-shop-live-gmv-30d`) filters, plus empty-search `relaxation` hints, service `announcements` on `account` and `pricing`, optional `whatsapp` / `publicPhone` on contact reveals, and `emails send` suppression and pause codes. On CLI older than 0.10.1, include `--campaign-id` yourself when previewing a campaign CSV. Check the installed schema or switch to MCP if a required feature is missing.
 
 ## 1. CLI Introspection, Diagnostics & Input Mechanics
 
@@ -23,13 +23,15 @@ Check the installed CLI with `creatorriver schema creators browse`. For the live
 ```bash
 creatorriver creators browse --has-tiktok-shop --dry-run
 creatorriver creators browse --platforms tiktok --min-tiktok-shop-gmv-30d 1000 --max-tiktok-shop-gmv-30d 50000 --dry-run
+creatorriver creators browse --platforms tiktok --min-tiktok-shop-live-gmv-30d 500 --max-tiktok-shop-live-gmv-30d 25000 --dry-run
 creatorriver creators browse --platforms tiktok --markets uk --tiktok-shop-categories baby_maternity --dry-run
+creatorriver creators browse --creator-genders female --creator-age-bands 25-34,35-44 --min-real-follower-rate 0.7 --has-amazon-affiliate --dry-run
 creatorriver creators search --query "stroller reviews" --markets uk --tiktok-shop-categories baby_maternity --dry-run
 creatorriver creators similar --creator-id "$CREATOR_ID" --platforms tiktok --tiktok-shop-categories baby_maternity,toys_hobbies --dry-run
 creatorriver conversations record --campaign-id "$CAMPAIGN_ID" --creator-id "$CREATOR_ID" --disposition positive --summary "Moved to WhatsApp" --handled --dry-run
 ```
 
-Use IDs from the user's campaign and search. Remove `--dry-run` only for the intended operation. JSON uses `hasTikTokShop`, `tiktokShopCategories` (an array), `minTikTokShopGmv30d` and `maxTikTokShopGmv30d` (USD), and `handled`. If the client lacks the required flag, check the latest CLI or MCP schema. Never substitute a topic search for a product filter.
+Use IDs from the user's campaign and search. Remove `--dry-run` only for the intended operation. JSON uses `hasTikTokShop`, `tiktokShopCategories` (an array), `minTikTokShopGmv30d` / `maxTikTokShopGmv30d` and `minTikTokShopLiveGmv30d` / `maxTikTokShopLiveGmv30d` (USD), `creatorGenders`, `creatorAgeBands`, `creatorEthnicities`, `minRealFollowerRate` (fraction in `(0, 1]`), `hasAmazonAffiliate`, and `handled`. Creator demographic filters are estimates about the creator, not the audience. If the client lacks the required flag, check the latest CLI or MCP schema. Never substitute a topic search for a product filter.
 
 Use `campaigns status` to read saved results. A refresh fetches public metrics and updates the saved snapshot. Moves, removals and tracking changes are free writes. Confirm which creator, campaign, link or post will change. Check `skippedConflictCreatorIds` after a move.
 
@@ -117,8 +119,8 @@ Use `contacts reveal-batch` only for approved campaign contact lookups. It can a
 | `remove_campaign_creators` | `creatorriver campaigns remove-creators` | `write` · Free (1–100 creators) |
 | `move_campaign_creators` | `creatorriver campaigns move-creators` | `write` · Free (1–100 creators, conflicts skipped) |
 | `export_campaign` | `creatorriver campaigns export` | `write` · Free (records exported creators) |
-| `reveal_contact` | `creatorriver contacts reveal` | `spend` · Up to `0.7` credits (`0.5` unlock + `0.2` email; bounce refunded) |
-| `reveal_contacts` | `creatorriver contacts reveal-batch` | `spend` · Up to `0.7` credits/creator (max 10/call). Adds available contacts to the campaign |
+| `reveal_contact` | `creatorriver contacts reveal` | `spend` · Up to `0.7` credits (`0.5` unlock + `0.2` email, plus optional `whatsapp`/`publicPhone`; primary paid bounce refunded) |
+| `reveal_contacts` | `creatorriver contacts reveal-batch` | `spend` · Up to `0.7` credits/creator (max 10/call). Adds available contacts (with optional `whatsapp`/`publicPhone`) to the campaign |
 | `send_email` | `creatorriver emails send` | `send` · First 100 initial emails/day free, Starter/Growth/Scale & prepaid plans 101–200 at `0.1` credits/email. In-thread follow-ups and replies free |
 | `get_conversation` | `creatorriver conversations get` | `read` · Free |
 | `record_reply` | `creatorriver conversations record` | `write` · Free (external reply, decline or mark handled) |

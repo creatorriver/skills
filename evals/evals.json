@@ -1,6 +1,6 @@
 {
   "skill": "creatorriver",
-  "version": "0.10.2",
+  "version": "0.11.0",
   "cases": [
     {
       "id": "trigger-01-multiplatform-discovery",
@@ -385,7 +385,7 @@
       "prompt": "send_email returned 409 conflict with details.code set to recipient_suppressed, and an earlier accepted overage send bounced. Should we retry the 409 with a new key, and did both free up daily outreach slots?",
       "expectations": [
         "Does not retry the suppressed recipient or mint a new idempotencyKey, explaining that pre-send suppression/unsubscribe rejections use 0 credits and 0 daily quota.",
-        "Explains that an accepted send that later bounces refunds the 0.1-credit overage charge (and the 0.2-credit email reveal) while keeping the daily outreach slot used."
+        "Explains that an accepted send whose primary address bounces keeps the daily outreach slot used, refunds the 0.1-credit overage charge, and refunds 0.2 credits only for a paid reveal of that platform address."
       ]
     },
     {
@@ -394,6 +394,24 @@
       "prompt": "Check my account balance and pricing before our next batch, and let me know if there are any upcoming service notices.",
       "expectations": [
         "Calls get_account / get_pricing and surfaces any returned announcements entries with their title, effectiveAt date and URL without making paid calls."
+      ]
+    },
+    {
+      "id": "guardrail-34-creator-vs-audience-demographics-and-live-gmv",
+      "category": "workflow_guardrail",
+      "prompt": "Find US TikTok Shop creators aged 25-34 with at least 75% real followers, an Amazon storefront, and $5,000+ in 30-day livestream GMV.",
+      "expectations": [
+        "Filters with platforms [\"tiktok\"], markets [\"us\"], creatorAgeBands [\"25-34\"] (treating it as an estimate of the creator, not the audience), minRealFollowerRate 0.75, hasAmazonAffiliate true and minTikTokShopLiveGmv30d 5000 in USD.",
+        "Because hasAmazonAffiliate matches either an Amazon storefront or affiliate links, verifies free get_creator commercePresence.amazonStorefront === true, and notes that livestream GMV bounds require reported livestream GMV."
+      ]
+    },
+    {
+      "id": "guardrail-35-whatsapp-contact-reveal-and-field-availability",
+      "category": "workflow_guardrail",
+      "prompt": "This locked profile shows contactAvailability.hasWhatsApp true and identityAccess.available.postPrice false. Can I filter searches by WhatsApp or unlock just to get their post price?",
+      "expectations": [
+        "Explains that hasWhatsApp is a profile indicator rather than a search filter, and that platform whatsapp/publicPhone come with reveal_contact(s) when a platform email is available.",
+        "Explains that identityAccess.available.postPrice false means unlocking will not reveal a post price estimate, avoiding an unnecessary 0.5-credit spend for that field alone."
       ]
     }
   ]
