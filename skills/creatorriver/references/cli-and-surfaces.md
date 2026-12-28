@@ -1,6 +1,6 @@
 # CLI and MCP command reference
 
-CLI 0.10.0 and later support all 48 operations below. CLI 0.11.0 adds creator demographic (`--creator-genders`, `--creator-age-bands`, `--creator-ethnicities`), follower-credibility (`--min-real-follower-rate`), Amazon affiliate (`--has-amazon-affiliate`) and TikTok Shop livestream GMV (`--min-tiktok-shop-live-gmv-30d`, `--max-tiktok-shop-live-gmv-30d`) filters, plus empty-search `relaxation` hints, service `announcements` on `account` and `pricing`, optional `whatsapp` / `publicPhone` on contact reveals, and `emails send` suppression and pause codes. On CLI older than 0.10.1, include `--campaign-id` yourself when previewing a campaign CSV. Check the installed schema or switch to MCP if a required feature is missing.
+CLI 0.12.0 and later support all 49 operations below, adding `emails setup-sender` (`configure_sender`) for one-time outreach sender setup directly in chat or terminal. CLI 0.11.0 added creator demographic (`--creator-genders`, `--creator-age-bands`, `--creator-ethnicities`), follower-credibility (`--min-real-follower-rate`), Amazon affiliate (`--has-amazon-affiliate`) and TikTok Shop livestream GMV (`--min-tiktok-shop-live-gmv-30d`, `--max-tiktok-shop-live-gmv-30d`) filters, empty-search `relaxation` hints, service `announcements` on `account` and `pricing`, optional `whatsapp` / `publicPhone` on contact reveals, and `emails send` suppression and pause codes. On CLI older than 0.10.1, include `--campaign-id` yourself when previewing a campaign CSV. Check the installed schema or switch to MCP if a required feature is missing.
 
 ## 1. CLI Introspection, Diagnostics & Input Mechanics
 
@@ -14,7 +14,7 @@ CLI 0.10.0 and later support all 48 operations below. CLI 0.11.0 adds creator de
 - **Standard JSON output & exit codes:**
   - Success (`exit 0`, `stdout`): `{"ok":true,"data":...}`
   - Failure (`exit 1..9`, `stderr`): `{"ok":false,"error":{"code","message","details"?,"requestId"?}}`
-  - Exit codes: `0` ok, `1` `internal`, `2` `invalid_input` (fix `details.issues`), `3` `unauthorized` (`auth login`), `4` `not_found`, `5` `conflict` (missing precondition such as `contacts reveal` before `emails send`, idempotency key conflict, or `details.code` `unsubscribed` / `recipient_suppressed`), `6` `insufficient_credits` (share `details.buyCreditsUrl` for plan comparison), `7` `rate_limited` (check `details.resetAt` when present, share `details.buyCreditsUrl` when a purchase lifts the cap, and note `details.supportEmail`), `8` `network_error`, `9` `login_pending` (`auth login --wait`).
+  - Exit codes: `0` ok, `1` `internal`, `2` `invalid_input` (fix `details.issues`), `3` `unauthorized` (`auth login`), `4` `not_found`, `5` `conflict` (missing precondition such as `contacts reveal` or `emails setup-sender` with `details.reason` `sender_setup_required`, prefix conflict `sender_prefix_taken` / `sender_prefix_locked` / `reserved`, `reply_recipients_changed`, idempotency key conflict, or `details.code` `unsubscribed` / `recipient_suppressed`), `6` `insufficient_credits` (share `details.buyCreditsUrl` for plan comparison), `7` `rate_limited` (check `details.resetAt` when present, share `details.buyCreditsUrl` when a purchase lifts the cap, and note `details.supportEmail`), `8` `network_error`, `9` `login_pending` (`auth login --wait`).
 
 ## 2. Preview filters and campaign tasks
 
@@ -28,6 +28,7 @@ creatorriver creators browse --platforms tiktok --markets uk --tiktok-shop-categ
 creatorriver creators browse --creator-genders female --creator-age-bands 25-34,35-44 --min-real-follower-rate 0.7 --has-amazon-affiliate --dry-run
 creatorriver creators search --query "stroller reviews" --markets uk --tiktok-shop-categories baby_maternity --dry-run
 creatorriver creators similar --creator-id "$CREATOR_ID" --platforms tiktok --tiktok-shop-categories baby_maternity,toys_hobbies --dry-run
+creatorriver emails setup-sender --sender-name "River Studio" --sender-prefix river-studio --dry-run
 creatorriver conversations record --campaign-id "$CAMPAIGN_ID" --creator-id "$CREATOR_ID" --disposition positive --summary "Moved to WhatsApp" --handled --dry-run
 ```
 
@@ -61,7 +62,7 @@ npx -y creatorriver creators search --campaign-id "$CAMPAIGN_ID" --query "skinca
 ## 4. Paging, selection and allowances
 
 - Keep the original filters and campaign when passing `pagination.nextCursor` to `creators browse --cursor`. For a saved search at rank 100, request the next 100 with `searches expand --search-id "$SEARCH_ID" --after-rank 100 --limit 200`. Respect the account limit. End paging when `pagination.hasMore` is false. If `pagination.limitReason` is `exclusion_budget`, keep exclusions in place and suggest narrower filters. More matches may exist beyond the accessible pages. If `creators search` or first-page filtered `creators browse` returns 0 matches with a `relaxation` object, confirm `relaxation.droppedFilters` with the user before retrying with `relaxation.suggestedFilters` replacing the previous filter flags.
-- `lists add`, `exports preview`, `lists export` and `campaigns export` accept up to 1,000 selected IDs. Preview and download the same selection. A search export takes `--scope all` or `--scope added`. Never drop a requested subset to make the command succeed. In `exports prepare` and `contacts reveal-batch`, handle any top-level `rateLimit` (`unlock_limit`, retry after `resetAt`) separately from `billing` (`insufficient_credits`, retry after top-up).
+- `lists add`, `exports preview`, `lists export` and `campaigns export` accept up to 1,000 selected IDs. Preview and download the same selection. A search export takes `--scope all` or `--scope added`. Never drop a requested subset to make the command succeed. New profile unlocks draw from a rolling 24-hour allowance (`account.creatorUnlock`: 1,000 on Free, credit packs and Starter; 3,000 on Growth; 5,000 on Scale, plus a separate network cap; reopening unlocked profiles uses no slot). In `exports prepare` and `contacts reveal-batch`, handle any top-level `rateLimit` (`unlock_limit`, retry after `resetAt`, offering an upgrade only when `upgradeTarget` is returned) separately from `billing` (`insufficient_credits`, retry after top-up).
 - `creators find` and locked `creators get` share a 24-hour allowance. Each distinct reference or locked ID counts once. Unlocked profile reads are exempt. Check `pricing` for the account and network limits.
 - Unpaid accounts share 100 successful trend calls per UTC day across both endpoints and all keys. Extra pages and repeats count. Any purchase lifts this cap.
 
@@ -121,7 +122,8 @@ Use `contacts reveal-batch` only for approved campaign contact lookups. It can a
 | `export_campaign` | `creatorriver campaigns export` | `write` · Free (records exported creators) |
 | `reveal_contact` | `creatorriver contacts reveal` | `spend` · Up to `0.7` credits (`0.5` unlock + `0.2` email, plus optional `whatsapp`/`publicPhone`; primary paid bounce refunded) |
 | `reveal_contacts` | `creatorriver contacts reveal-batch` | `spend` · Up to `0.7` credits/creator (max 10/call). Adds available contacts (with optional `whatsapp`/`publicPhone`) to the campaign |
-| `send_email` | `creatorriver emails send` | `send` · First 100 initial emails/day free, Starter/Growth/Scale & prepaid plans 101–200 at `0.1` credits/email. In-thread follow-ups and replies free |
+| `configure_sender` | `creatorriver emails setup-sender` | `write` · Free (one-time account sender setup; permanent prefix) |
+| `send_email` | `creatorriver emails send` | `send` · Before 2027-01-01 UTC: first 100 initial emails/day free (101–200 at `0.1` on paid plans), follow-ups free. From 2027-01-01 UTC: `0.3` credits/email until a verified human reply, then free |
 | `get_conversation` | `creatorriver conversations get` | `read` · Free |
 | `record_reply` | `creatorriver conversations record` | `write` · Free (external reply, decline or mark handled) |
 | `confirm_collaboration` | `creatorriver conversations confirm` | `write` · Free |

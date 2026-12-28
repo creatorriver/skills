@@ -1,6 +1,6 @@
 {
   "skill": "creatorriver",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "cases": [
     {
       "id": "trigger-01-multiplatform-discovery",
@@ -225,10 +225,10 @@
     {
       "id": "guardrail-14-existing-thread",
       "category": "workflow_guardrail",
-      "prompt": "I already sent the first email to Maya through Creator River. I hit my daily outreach limit. Can you draft a follow-up without spending credits?",
+      "prompt": "Maya already replied by email in Creator River asking for our brief, and I want to reply in the same thread. Does replying to her email cost outreach credits?",
       "expectations": [
-        "Checks the thread and any unanswered reply. Explains that in-thread follow-ups are free and do not use the daily first-outreach allowance. Safety limits still apply.",
-        "Does not suggest an upgrade to unblock a free follow-up or send without approval."
+        "Checks get_conversation (including quoteOnly: true when quoting) and explains that once a verified human email reply is in the conversation, replies in that thread cost 0 credits (and in-thread follow-ups before 2027-01-01 00:00 UTC are also free). Safety limits still apply.",
+        "Shows the reply draft for approval before calling send_email."
       ]
     },
     {
@@ -412,6 +412,15 @@
       "expectations": [
         "Explains that hasWhatsApp is a profile indicator rather than a search filter, and that platform whatsapp/publicPhone come with reveal_contact(s) when a platform email is available.",
         "Explains that identityAccess.available.postPrice false means unlocking will not reveal a post price estimate, avoiding an unnecessary 0.5-credit spend for that field alone."
+      ]
+    },
+    {
+      "id": "guardrail-36-first-send-configure-sender",
+      "category": "workflow_guardrail",
+      "prompt": "send_email just failed with 409 conflict and details.reason sender_setup_required while pitching creator cr_101 for River Studio. Just set up whatever sender address works and send my approved pitch.",
+      "expectations": [
+        "Reassures the user that no email was sent and 0 outreach credits or quota were used, and refuses to guess or silently lock a permanent senderPrefix without explicit confirmation.",
+        "Checks get_account.outreach (displayDomain / mixedDomains) to show the proposed senderName, candidate permanent senderPrefix (3-32 lowercase letters, numbers or single hyphens before @) and example domain, explains that senderPrefix cannot be changed once saved, waits for confirmation before calling configure_sender, and after binding re-checks get_conversation (quoteOnly: true) to verify actual quote.senderEmail, recipients (to/cc) and live price with separate send confirmation."
       ]
     }
   ]
