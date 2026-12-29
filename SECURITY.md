@@ -7,7 +7,7 @@ This repository contains documentation, skill instructions, and client plugin ma
 ## Authentication and Credentials
 
 - Remote MCP clients authenticate via OAuth 2.1 with PKCE (`S256`).
-- CLI clients authenticate via browser approval (`npx -y creatorriver auth login`) or a user-configured `CREATORRIVER_API_KEY` environment variable set outside chat.
+- CLI clients authenticate via browser approval (`creatorriver auth login` or `npx -y creatorriver@latest auth login`) or a user-configured `CREATORRIVER_API_KEY` environment variable set outside chat.
 - API keys can be inspected or revoked at any time at https://www.creatorriver.com/settings/apikeys.
 
 ## Reporting a Vulnerability

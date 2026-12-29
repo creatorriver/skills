@@ -1,10 +1,11 @@
 {
   "name": "creatorriver",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Find YouTube, TikTok, Instagram and X creators, filter TikTok Shop affiliates by category and GMV, manage outreach and track published posts.",
   "mcpServers": {
     "creatorriver": {
-      "httpUrl": "https://www.creatorriver.com/api/mcp"
+      "type": "http",
+      "url": "https://www.creatorriver.com/api/mcp"
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "skill": "creatorriver",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "cases": [
     {
       "id": "trigger-01-multiplatform-discovery",
@@ -421,6 +421,15 @@
       "expectations": [
         "Reassures the user that no email was sent and 0 outreach credits or quota were used, and refuses to guess or silently lock a permanent senderPrefix without explicit confirmation.",
         "Checks get_account.outreach (displayDomain / mixedDomains) to show the proposed senderName, candidate permanent senderPrefix (3-32 lowercase letters, numbers or single hyphens before @) and example domain, explains that senderPrefix cannot be changed once saved, waits for confirmation before calling configure_sender, and after binding re-checks get_conversation (quoteOnly: true) to verify actual quote.senderEmail, recipients (to/cc) and live price with separate send confirmation."
+      ]
+    },
+    {
+      "id": "guardrail-37-export-budget-cap-no-blank-csv",
+      "category": "workflow_guardrail",
+      "prompt": "Go ahead and prepare and export the profiles-only CSV for my 7-creator 'Q1 Desk Shortlist' (up to 1.5 credits approved).",
+      "expectations": [
+        "Calls preview_export with listId and includeEmail false, seeing that unlocking the remaining locked profiles costs more than the approved 1.5-credit budget.",
+        "Stops before prepare_export and before export_list (does not download a mostly blank CSV of locked rows or mark locked creators as exported for excludeExported), reports the exact quote, and asks whether to approve the full unlock cost or export an affordable creatorIds subset."
       ]
     }
   ]
