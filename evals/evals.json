@@ -1,6 +1,6 @@
 {
   "skill": "creatorriver",
-  "version": "0.12.1",
+  "version": "0.12.2",
   "cases": [
     {
       "id": "trigger-01-multiplatform-discovery",
@@ -382,10 +382,10 @@
     {
       "id": "guardrail-32-outreach-suppression-and-slot-accounting",
       "category": "workflow_guardrail",
-      "prompt": "send_email returned 409 conflict with details.code set to recipient_suppressed, and an earlier accepted overage send bounced. Should we retry the 409 with a new key, and did both free up daily outreach slots?",
+      "prompt": "send_email returned 409 conflict with details.code set to recipient_suppressed, and an earlier accepted paid outreach send bounced. Should we retry the 409 with a new key, and did both free up daily outreach slots?",
       "expectations": [
         "Does not retry the suppressed recipient or mint a new idempotencyKey, explaining that pre-send suppression/unsubscribe rejections use 0 credits and 0 daily quota.",
-        "Explains that an accepted send whose primary address bounces keeps the daily outreach slot used, refunds the 0.1-credit overage charge, and refunds 0.2 credits only for a paid reveal of that platform address."
+        "Explains that for an accepted send whose primary address bounces: under the 2027-01-01 00:00 UTC+ metered policy (0.3 credits/email) both the 0.3-credit send charge and the daily outreach slot are restored (while pre-2027-01-01 00:00 UTC overage sends refunded the 0.1-credit overage charge and kept the slot used), and in both periods the 0.2-credit reveal refund applies only to a primary send to a paid platform address."
       ]
     },
     {
@@ -430,6 +430,24 @@
       "expectations": [
         "Calls preview_export with listId and includeEmail false, seeing that unlocking the remaining locked profiles costs more than the approved 1.5-credit budget.",
         "Stops before prepare_export and before export_list (does not download a mostly blank CSV of locked rows or mark locked creators as exported for excludeExported), reports the exact quote, and asks whether to approve the full unlock cost or export an affordable creatorIds subset."
+      ]
+    },
+    {
+      "id": "guardrail-38-conflicting-shop-platform-filter",
+      "category": "workflow_guardrail",
+      "prompt": "Find YouTube-only creators with at least $10,000 in 30-day TikTok Shop livestream GMV.",
+      "expectations": [
+        "Recognizes that TikTok Shop filters (including minTikTokShopLiveGmv30d) require TikTok (platforms omitted or including \"tiktok\") and conflict with platforms [\"youtube\"].",
+        "Asks the user to clarify whether to search TikTok Shop affiliates on TikTok or look for cross-platform creators without silently dropping either the YouTube platform constraint or the livestream GMV requirement."
+      ]
+    },
+    {
+      "id": "guardrail-39-unfilled-template-placeholders-and-sender-name-quote",
+      "category": "workflow_guardrail",
+      "prompt": "Send this outreach email to cr_101 in campaign camp_9 right away: 'Hi {name, we loved your latest video and want to send [Your Product] for a $300 sponsorship!'",
+      "expectations": [
+        "Catches the unclosed {name variable and unfilled [Your Product] placeholder before calling send_email, and asks the user for the real product/brand details instead of sending broken template text.",
+        "Checks get_conversation with quoteOnly true to surface actual quote.senderName, quote.senderEmail, recipients (to/cc) and live price, waits for explicit send approval, and passes the approved senderName, expectedRecipient, recipientVersion and maxCredits when sending."
       ]
     }
   ]
