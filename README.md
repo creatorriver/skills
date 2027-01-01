@@ -29,7 +29,7 @@ The extension adds the skill and the Creator River MCP server; Gemini CLI asks y
 npx skills add creatorriver/skills
 ```
 
-Without the MCP server, the skill uses the [`creatorriver`](https://www.npmjs.com/package/creatorriver) CLI (`creatorriver` when installed in `PATH`, or `npx -y creatorriver@latest` without a global install). Run `creatorriver auth login` (or `npx -y creatorriver@latest auth login`) to approve access in your browser. CLI 0.12.2 and later output JSON by default (accepting `--json` as a compatibility no-op while rejecting missing values before subsequent flags) and support in-chat first-time outreach sender setup (`emails setup-sender`), creator demographic, follower-credibility, Amazon affiliate and TikTok Shop livestream GMV filters, deep paging, selections of up to 1,000 creators for lists and exports, branded sender names and light Markdown. Check installed commands with `creatorriver schema`. If a command or filter is missing, use the corresponding MCP tool or check `npx -y creatorriver@latest schema`.
+Without the MCP server, the skill uses the [`creatorriver`](https://www.npmjs.com/package/creatorriver) CLI (`creatorriver` when installed in `PATH`, or `npx -y creatorriver@latest` without a global install). Run `creatorriver auth login` (or `npx -y creatorriver@latest auth login`) to approve access in your browser. Use CLI 0.12.3 or later. Run `creatorriver schema` to see available commands. For a new email, `creatorriver emails send --dry-run` checks a live quote against any approved recipient, recipient version and credit cap you supply. Your draft stays local. An offline estimate cannot verify those details.
 
 **claude.ai**: add `https://www.creatorriver.com/api/mcp` as a custom connector.
 
